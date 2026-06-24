@@ -1,0 +1,379 @@
+================================================================
+  HireFlow — Recruitment Management Portal
+  Complete Setup Guide (XAMPP + Windows)
+================================================================
+
+LOGIN CREDENTIALS (all passwords: password123)
+  Admin:      admin@hireflow.com        (Full access)
+  HR Manager: hr@hireflow.com           (HR Dashboard, Reports)
+  Recruiter:  recruiter@hireflow.com    (Pipeline, Interviews)
+  Candidate:  candidate@hireflow.com    (Apply, Track, Offers)
+
+================================================================
+PREREQUISITES — Install these first
+================================================================
+
+1. XAMPP (PHP 8.1+)  → https://www.apachefriends.org
+2. Composer          → https://getcomposer.org/download
+3. Node.js 18+       → https://nodejs.org (LTS version)
+
+================================================================
+STEP 1 — Copy project to XAMPP
+================================================================
+
+Copy the entire "hireflow" folder to:
+  C:\xampp\htdocs\hireflow
+
+Final structure:
+  C:\xampp\htdocs\hireflow\
+  ├── database\
+  ├── backend\              ← Laravel
+  ├── frontend\             ← React.js
+  └── notification-service\ ← Node.js
+
+================================================================
+STEP 2 — Start XAMPP
+================================================================
+
+1. Open XAMPP Control Panel
+2. Start Apache
+3. Start MySQL
+
+================================================================
+STEP 3 — Import Database
+================================================================
+
+1. Open browser → http://localhost/phpmyadmin
+2. Click "Import" tab at the top
+3. Click "Choose File"
+4. Select: C:\xampp\htdocs\hireflow\database\hireflow.sql
+5. Click "Go"
+6. You should see "Import has been successfully finished"
+
+================================================================
+STEP 4 — Install Laravel Backend
+================================================================
+
+Open Command Prompt:
+
+  cd C:\xampp\htdocs\hireflow\backend
+  composer install
+  php artisan key:generate
+  php artisan storage:link
+  php artisan serve
+
+→ API runs at http://localhost:8000
+
+Leave this terminal open.
+
+The .env is already configured for XAMPP defaults:
+  DB_DATABASE=hireflow
+  DB_USERNAME=root
+  DB_PASSWORD=         ← blank for XAMPP default
+
+================================================================
+STEP 5 — Install React Frontend
+================================================================
+
+Open a NEW Command Prompt:
+
+  cd C:\xampp\htdocs\hireflow\frontend
+  npm install
+  npm run dev
+
+→ App runs at http://localhost:3000
+
+Leave this terminal open.
+
+================================================================
+STEP 6 — Install Notification Service (Optional)
+================================================================
+
+Open a THIRD Command Prompt:
+
+  cd C:\xampp\htdocs\hireflow\notification-service
+  npm install
+  node index.js
+
+→ Runs at http://localhost:4000
+
+EMAIL SETUP (choose one):
+
+Option A — Mailtrap (best for local testing, free):
+  1. Sign up at https://mailtrap.io
+  2. Go to Inboxes → SMTP Settings → Nodemailer tab
+  3. Update notification-service\.env:
+     MAIL_HOST=sandbox.smtp.mailtrap.io
+     MAIL_PORT=2525
+     MAIL_USER=your_username
+     MAIL_PASS=your_password
+
+Option B — Gmail:
+  1. Enable 2FA in your Google Account
+  2. Go to Security → App Passwords → Generate one
+  3. Update notification-service\.env:
+     MAIL_HOST=smtp.gmail.com
+     MAIL_PORT=587
+     MAIL_USER=yourgmail@gmail.com
+     MAIL_PASS=your_16_char_app_password
+
+The app works WITHOUT the notification service —
+emails just won't be sent. All features still work.
+
+================================================================
+STEP 7 — Open the App
+================================================================
+
+Go to: http://localhost:3000
+
+Login with any demo account and explore:
+  admin@hireflow.com      / password123  → Admin Dashboard
+  hr@hireflow.com         / password123  → HR Manager Panel
+  recruiter@hireflow.com  / password123  → Recruiter Panel
+  candidate@hireflow.com  / password123  → Candidate Portal
+
+================================================================
+FEATURES WALKTHROUGH
+================================================================
+
+AS A CANDIDATE:
+  - Browse and search jobs (filter by type, department, location)
+  - View full job detail with requirements and responsibilities
+  - One-click Apply with cover letter and source selection
+  - Upload resume (PDF/DOC/DOCX)
+  - Track application status across pipeline stages
+  - View upcoming interview schedules with join links
+  - Confirm interview attendance
+  - Receive and respond to offer letters (Accept / Decline)
+  - Download offer letter as PDF
+  - Update professional profile with skills, experience, links
+
+AS A RECRUITER:
+  - Recruiter dashboard with pipeline stats
+  - Post and manage job listings with full details
+  - Kanban-style pipeline view — see candidates across all stages
+  - Application detail page — full candidate profile + history
+  - Move candidates across pipeline stages (Applied → Hired)
+  - Add recruiter notes to applications
+  - Set screening scores (0-100)
+  - Schedule interviews with video link and interviewer assignment
+  - Submit interview feedback with star rating and outcome
+  - Send automated interview reminders to candidates
+  - Generate offer letters with salary breakup
+  - Send offer letters to candidates
+  - View interview calendar with day/status filters
+
+AS AN HR MANAGER:
+  - Full HR dashboard with KPI cards and charts
+  - Pipeline distribution donut chart
+  - Applications by source bar chart
+  - Manage all jobs across departments
+  - Reports module:
+    • Monthly applications trend (line chart)
+    • Pipeline conversion funnel
+    • Source-wise conversion rates table
+    • Time-to-hire analysis by job
+    • Recruiter performance metrics
+  - Candidate database with skill search
+
+AS ADMIN:
+  - Platform-wide statistics
+  - User management (view, edit role, activate/deactivate)
+  - Monitor all jobs and applications
+
+EMAIL NOTIFICATIONS:
+  The Node.js service sends beautiful HTML emails for:
+  - Welcome on registration
+  - Application received confirmation
+  - Stage change updates
+  - Interview scheduled (with join link + prep tips)
+  - Interview reminders (24h before)
+  - Offer letter received
+  - Application rejection (compassionate tone)
+
+PDF OFFER LETTERS:
+  Generated using Laravel DomPDF. Each offer letter includes:
+  - Company letterhead with branding
+  - Candidate details
+  - Employment terms (designation, joining date, location)
+  - Annual CTC and monthly salary breakup table
+  - Terms and conditions
+  - Signature blocks
+  - Offer number and expiry date
+
+================================================================
+PROJECT ARCHITECTURE
+================================================================
+
+hireflow/
+├── database/
+│   └── hireflow.sql               ← 11 tables + complete seed data
+│
+├── backend/                        ← Laravel 10 REST API
+│   ├── app/
+│   │   ├── Http/
+│   │   │   ├── Controllers/Api/
+│   │   │   │   ├── AuthController.php          JWT login/register
+│   │   │   │   ├── JobController.php           CRUD + publish
+│   │   │   │   ├── ApplicationController.php   Pipeline management
+│   │   │   │   ├── InterviewController.php     Schedule + feedback
+│   │   │   │   ├── OfferLetterController.php   Generate PDF + send
+│   │   │   │   ├── CandidateController.php     Profile + resume
+│   │   │   │   ├── DashboardController.php     Role-based dashboards
+│   │   │   │   ├── ReportController.php        Analytics + metrics
+│   │   │   │   ├── NotificationController.php  In-app notifications
+│   │   │   │   └── AdminController.php         Admin panel
+│   │   │   └── Middleware/
+│   │   │       └── RoleMiddleware.php
+│   │   └── Models/ (11 Eloquent models)
+│   ├── resources/views/
+│   │   └── offer_letter.blade.php  ← PDF template
+│   ├── routes/api.php
+│   └── config/cors.php
+│
+├── frontend/                        ← React 18 SPA
+│   └── src/
+│       ├── api/axios.js             JWT interceptor
+│       ├── context/AuthContext.jsx  Auth state
+│       ├── App.jsx                  Routes + guards
+│       ├── pages/
+│       │   ├── Home.jsx             Landing page
+│       │   ├── Jobs.jsx             Browse + filter
+│       │   ├── JobDetail.jsx        Detail + apply
+│       │   ├── auth/                Login + Register
+│       │   ├── candidate/
+│       │   │   ├── Dashboard.jsx    My applications + interviews
+│       │   │   ├── MyApplications.jsx  Pipeline cards
+│       │   │   ├── MyInterviews.jsx    Calendar + confirm
+│       │   │   ├── MyOffers.jsx        Accept/decline offers
+│       │   │   └── Profile.jsx         Resume upload + details
+│       │   ├── hr/
+│       │   │   ├── Dashboard.jsx    Charts + stats
+│       │   │   ├── JobsManage.jsx   CRUD jobs
+│       │   │   ├── Pipeline.jsx     Kanban board
+│       │   │   ├── ApplicationDetail.jsx  Full detail + actions
+│       │   │   ├── Interviews.jsx   Calendar + feedback
+│       │   │   ├── Offers.jsx       Offer management
+│       │   │   ├── CandidatesList.jsx  Database + search
+│       │   │   └── Reports.jsx      Analytics charts
+│       │   └── admin/
+│       │       ├── Dashboard.jsx
+│       │       └── Users.jsx
+│       └── components/
+│           ├── layout/Navbar.jsx    Notifications + user menu
+│           └── layout/Sidebar.jsx  Role-based nav
+│
+└── notification-service/            ← Node.js + Express
+    ├── index.js                     7 email templates
+    ├── package.json
+    └── .env
+
+================================================================
+API ENDPOINTS REFERENCE
+================================================================
+
+PUBLIC:
+  POST /api/auth/register
+  POST /api/auth/login
+  GET  /api/jobs
+  GET  /api/jobs/{slug}
+  GET  /api/job-categories
+  GET  /api/departments
+
+AUTHENTICATED (Bearer token):
+  POST /api/auth/logout
+  GET  /api/auth/me
+  GET  /api/dashboard
+  GET  /api/notifications
+
+CANDIDATE:
+  POST /api/jobs/{id}/apply
+  GET  /api/candidate/applications
+  PUT  /api/candidate/applications/{id}/withdraw
+  GET  /api/candidate/interviews
+  PUT  /api/interviews/{id}/confirm
+  GET  /api/candidate/offers
+  PUT  /api/offers/{id}/respond
+  GET  /api/offers/{id}/download
+  GET  /api/candidate/profile
+  PUT  /api/candidate/profile
+  POST /api/candidate/resume
+
+HR / RECRUITER:
+  POST /api/jobs
+  PUT  /api/jobs/{id}
+  POST /api/jobs/{id}/publish
+  GET  /api/applications
+  GET  /api/applications/{id}
+  PUT  /api/applications/{id}/stage
+  PUT  /api/applications/{id}/score
+  POST /api/applications/{id}/notes
+  POST /api/interviews
+  PUT  /api/interviews/{id}
+  POST /api/interviews/{id}/feedback
+  POST /api/interviews/{id}/send-reminder
+  POST /api/offers
+  POST /api/offers/{id}/send
+  GET  /api/reports/overview
+  GET  /api/reports/pipeline
+  GET  /api/reports/source
+  GET  /api/reports/time-to-hire
+  GET  /api/reports/recruiter-performance
+
+ADMIN:
+  GET  /api/admin/dashboard
+  GET  /api/admin/users
+  PUT  /api/admin/users/{id}
+  DELETE /api/admin/users/{id}
+
+================================================================
+TROUBLESHOOTING
+================================================================
+
+PROBLEM: CORS error in browser console
+FIX: Ensure Laravel is running on port 8000:
+     php artisan serve
+     Check backend\config\cors.php — should allow localhost:3000
+
+PROBLEM: 401 Unauthorized on all API calls
+FIX: The token is stored in localStorage as "hf_token".
+     Open DevTools → Application → Local Storage → check hf_token.
+     Try logging out and back in.
+
+PROBLEM: composer not found
+FIX: Install from https://getcomposer.org
+     During install, point to C:\xampp\php\php.exe
+
+PROBLEM: npm not found
+FIX: Install Node.js from https://nodejs.org (LTS)
+     Restart Command Prompt after installation.
+
+PROBLEM: Database connection error
+FIX: Check backend\.env:
+     DB_DATABASE=hireflow
+     DB_USERNAME=root
+     DB_PASSWORD=           ← blank for XAMPP default
+
+PROBLEM: Offer PDF download fails (500 error)
+FIX: Make sure DomPDF is installed:
+     cd backend && composer require barryvdh/laravel-dompdf
+     Also run: php artisan storage:link
+
+PROBLEM: Resume upload fails
+FIX: Check storage permissions. Run:
+     php artisan storage:link
+     Ensure storage/app/public folder exists.
+
+PROBLEM: React blank page
+FIX: Open browser DevTools (F12) → Console tab for JS errors.
+     Make sure "php artisan serve" terminal is still running.
+     The Vite proxy forwards /api to localhost:8000.
+
+PROBLEM: Notification service not sending emails
+FIX: Configure SMTP in notification-service\.env
+     Test with: POST http://localhost:4000/test-email
+       Header: X-Service-Key: hireflow_notif_secret_2026
+       Body:   {"to":"your@email.com"}
+     The app works fine without emails — just won't send them.
+
+================================================================
